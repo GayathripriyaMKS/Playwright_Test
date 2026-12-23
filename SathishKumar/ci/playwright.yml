@@ -1,0 +1,49 @@
+# GitHub Actions workflow for this project.
+# GitHub only runs workflows from .github/workflows/ at the repository root, so this copy is for review.
+# To use it, move it to .github/workflows/playwright.yml; it already runs inside the SathishKumar folder.
+name: Playwright tests
+
+on:
+  push:
+    branches: [main]
+    paths: ['SathishKumar/**']
+  pull_request:
+    paths: ['SathishKumar/**']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: SathishKumar
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: SathishKumar/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Type-check
+        run: npm run typecheck
+
+      # CI=true is set by GitHub Actions, so the config turns on 2 retries and forbids test.only.
+      - name: Run Playwright tests
+        run: npx playwright test
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: SathishKumar/playwright-report/
+          retention-days: 14
