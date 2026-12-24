@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Playwright reports and results
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Saved storage state (Task 3)
+playwright/.auth/
+
+# OS / editor
+.DS_Store
+.vscode/
